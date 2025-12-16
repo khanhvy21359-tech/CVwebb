@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhamKhanhVyInterviewweb</title>
+    
+    <!-- 1. Cài đặt các thư viện cần thiết (React, Tailwind) -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Cấu hình màu sắc -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .animate-fadeIn { animation: fadeIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        .animate-slideIn { animation: slideIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // 2. ĐỊNH NGHĨA BỘ ICON (SVG) TRỰC TIẾP
+        const Icons = {
+            BarChart2: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width={p.size||24} height={p.size||24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
+            Play: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width={p.size||24} height={p.size||24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>,
+            Sparkles: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width={p.size||24} height={p.size||24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>,
+            Award: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width={p.size||24} height={p.size||24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>,
+            Lightbulb: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width={p.size||24} height={p.size||24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="9" y1="18" x2="15" y2="18"/><line x1="10" y1="22" x2="14" y2="22"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 16.5 8 4.5 4.5 0 0 0 12 3.5 4.5 4.5 0 0 0 7.5 8c0 1.5.81 2.82 2.15 3.58"/></svg>,
+            BookOpen: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width={p.size||24} height={p.size||24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>,
+            CheckCircle: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width={p.size||24} height={p.size||24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>,
+            Send: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width={p.size||24} height={p.size||24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>,
+            ImageIcon: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width={p.size||24} height={p.size||24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>,
+            Briefcase: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width={p.size||24} height={p.size||24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>,
+            Mic: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width={p.size||24} height={p.size||24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>,
+            MicOff: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width={p.size||24} height={p.size||24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>,
+        };
+
+        // 3. DỮ LIỆU CÂU HỎI ĐA DẠNG (BỔ SUNG THÊM NHIỀU NGÀNH NỮA)
+        const DETAILED_KNOWLEDGE_BASE = {
+          // --- NHÓM NGÔN NGỮ (MỚI) ---
+          language_teacher: {
+            name: "Giáo viên Ngoại ngữ (Anh/Trung/Nhật...)",
+            questions: [
+              "Phương pháp giảng dạy (Teaching Methodology) yêu thích của bạn là gì (PPP, TBL, TTT)?",
+              "Bạn xử lý thế nào khi trong lớp có học viên trình độ chênh lệch nhau quá nhiều?",
+              "Làm sao để tạo động lực cho học viên người lớn (Adult Learners) sau giờ làm việc mệt mỏi?"
+            ],
+            answers: [
+              {
+                strategy: "Phương pháp hiện đại + Cá nhân hóa.",
+                content: "Mẫu trả lời:\nTôi thường áp dụng TBL (Task-based Learning) để học viên dùng ngôn ngữ giải quyết vấn đề. Tôi đóng vai trò người hướng dẫn (Facilitator) hơn là người truyền thụ một chiều.",
+                key_metrics: ["Student Talk Time", "Engagement"]
+              },
+              {
+                strategy: "Phân nhóm (Grouping) và Bài tập bổ trợ.",
+                content: "Mẫu trả lời:\nTôi chia nhóm cặp đôi Mạnh-Yếu để hỗ trợ nhau (Peer teaching). Tôi chuẩn bị thêm bài tập nâng cao (Extension tasks) cho bạn nhanh và hỗ trợ riêng bạn chậm.",
+                key_metrics: ["Differentiation", "Inclusivity"]
+              },
+              {
+                strategy: "Tính ứng dụng thực tế.",
+                content: "Mẫu trả lời:\nTôi lồng ghép các tình huống công sở hoặc du lịch thực tế. Sử dụng game ngắn (Gamification) đầu giờ để xua tan mệt mỏi.",
+                key_metrics: ["Practicality", "Energy"]
+              }
+            ]
+          },
+          tour_guide: {
+            name: "Hướng dẫn viên Du lịch Quốc tế",
+            questions: [
+              "Bạn xử lý thế nào khi một khách trong đoàn bị lạc hoặc gặp vấn đề sức khỏe khẩn cấp?",
+              "Làm sao để giới thiệu văn hóa Việt Nam hấp dẫn mà không bị khô khan?",
+              "Bạn làm gì khi khách phàn nàn về chất lượng dịch vụ của đối tác (nhà hàng, xe)?"
+            ],
+            answers: [
+              {
+                strategy: "Bình tĩnh, Quy trình và Ưu tiên sự an toàn.",
+                content: "Mẫu trả lời:\nNếu lạc, tôi báo ngay cho điều hành và công an địa phương. Nếu ốm, tôi sơ cứu cơ bản và đưa đến cơ sở y tế gần nhất, luôn giữ liên lạc với bảo hiểm du lịch.",
+                key_metrics: ["Safety", "Crisis Management"]
+              },
+              {
+                strategy: "Storytelling (Kể chuyện).",
+                content: "Mẫu trả lời:\nTôi không liệt kê năm tháng. Tôi kể các giai thoại, so sánh văn hóa tương đồng với nước họ để tạo sự kết nối (Cross-cultural comparison).",
+                key_metrics: ["Storytelling", "Cultural Intelligence"]
+              },
+              {
+                strategy: "Đại diện bảo vệ quyền lợi khách.",
+                content: "Mẫu trả lời:\nTôi ghi nhận phản hồi, làm việc ngay với quản lý nhà hàng để khắc phục. Tôi báo cáo về công ty để đánh giá lại nhà cung cấp sau tour.",
+                key_metrics: ["Service Recovery", "Problem Solving"]
+              }
+            ]
+          },
+          study_abroad: {
+            name: "Tư vấn Du học",
+            questions: [
+              "Bạn tư vấn lộ trình nào cho học sinh có tài chính hạn hẹp nhưng muốn đi các nước phát triển?",
+              "Làm sao để bạn cập nhật chính sách Visa thay đổi liên tục của các nước?",
+              "Bạn xử lý thế nào khi học sinh bị trượt Visa và phụ huynh bức xúc?"
+            ],
+            answers: [
+              {
+                strategy: "Giải pháp tối ưu chi phí.",
+                content: "Mẫu trả lời:\nTôi hướng các em đến các vùng regional (vùng tỉnh) có chi phí thấp và học bổng cao. Hoặc lộ trình học tiếng tại VN trước để tiết kiệm.",
+                key_metrics: ["Budget Planning", "Scholarship"]
+              },
+              {
+                strategy: "Nguồn tin chính thống.",
+                content: "Mẫu trả lời:\nTôi check website Lãnh sự quán hàng tuần. Tham gia training của các trường đối tác và các tổ chức giáo dục uy tín.",
+                key_metrics: ["Accuracy", "Compliance"]
+              },
+              {
+                strategy: "Đồng hành và Phương án B.",
+                content: "Mẫu trả lời:\nTôi lắng nghe, giải thích lý do từ chối của LSQ. Tôi luôn chuẩn bị sẵn phương án nộp lại (Appeal) hoặc chuyển hướng sang nước khác phù hợp hơn.",
+                key_metrics: ["Empathy", "Plan B"]
+              }
+            ]
+          },
+          translator: {
+            name: "Biên / Phiên dịch",
+            questions: [
+              "Bạn làm gì khi gặp một từ chuyên ngành lạ trong buổi phiên dịch trực tiếp?",
+              "Làm sao để đảm bảo tính chính xác văn phong (Tone & Voice) khi biên dịch tài liệu Marketing?",
+              "Bạn xử lý áp lực thời gian (Deadline) với khối lượng tài liệu lớn như thế nào?"
+            ],
+            answers: [
+              {
+                strategy: "Bình tĩnh và Diễn giải.",
+                content: "Mẫu trả lời:\nTôi sẽ hỏi lại diễn giả để làm rõ nghĩa, hoặc dịch diễn giải ý nghĩa thay vì cố tìm từ tương đương ngay lập tức.",
+                key_metrics: ["Flexibility"]
+              },
+              {
+                strategy: "Bản địa hóa (Localization).",
+                content: "Mẫu trả lời:\nKhông dịch word-by-word. Tôi viết lại sao cho tự nhiên, phù hợp văn hóa người đọc bản địa mà vẫn giữ thông điệp gốc.",
+                key_metrics: ["Localization"]
+              },
+              {
+                strategy: "Công cụ hỗ trợ (CAT Tools).",
+                content: "Mẫu trả lời:\nSử dụng Trados/MemoQ để đảm bảo nhất quán và tăng tốc độ. Chia nhỏ tài liệu nếu cần team hỗ trợ.",
+                key_metrics: ["CAT Tools", "Efficiency"]
+              }
+            ]
+          },
+
+          // --- NHÓM Y TẾ ---
+          pharmacist: {
+            name: "Dược sĩ / Nhà thuốc",
+            questions: [
+              "Bạn sẽ làm gì nếu phát hiện đơn thuốc của bác sĩ có tương tác thuốc nguy hiểm?",
+              "Khách hàng đòi mua thuốc kháng sinh mà không có đơn thuốc, bạn xử lý thế nào?",
+              "Làm sao để bạn kiểm soát hạn sử dụng (Date) của hàng nghìn loại thuốc trong kho?"
+            ],
+            answers: [
+              {
+                strategy: "An toàn người bệnh là trên hết. Giao tiếp khéo léo.",
+                content: "Mẫu trả lời:\nTôi kiểm tra dược thư, gọi điện trao đổi với bác sĩ. Nếu bác sĩ giữ quan điểm, tôi ghi chú và tư vấn kỹ dấu hiệu cần theo dõi.",
+                key_metrics: ["Safety", "Communication"]
+              },
+              {
+                strategy: "Tuân thủ quy chế.",
+                content: "Mẫu trả lời:\nKiên quyết từ chối bán kháng sinh không đơn. Tư vấn thuốc OTC hỗ trợ giảm triệu chứng an toàn.",
+                key_metrics: ["Ethics", "Consultation"]
+              },
+              {
+                strategy: "Quy tắc FEFO.",
+                content: "Mẫu trả lời:\nSắp xếp Hết hạn trước xuất trước. Cảnh báo cận date trước 6 tháng để có phương án đổi trả.",
+                key_metrics: ["Inventory Control"]
+              }
+            ]
+          },
+          lab_technician: {
+            name: "Kỹ thuật viên Xét nghiệm",
+            questions: [
+              "Bạn xử lý thế nào khi mẫu bệnh phẩm bị vỡ hoặc không đủ thể tích?",
+              "Làm sao để đảm bảo kết quả xét nghiệm không bị sai sót (QC)?",
+              "Quy trình xử lý rác thải y tế lây nhiễm tại phòng Lab?"
+            ],
+            answers: [
+              {
+                strategy: "Trung thực và Tuân thủ.",
+                content: "Mẫu trả lời:\nBáo cáo sự cố, yêu cầu lấy mẫu lại. Không cố làm trên mẫu hỏng để tránh sai lệch kết quả.",
+                key_metrics: ["Integrity"]
+              },
+              {
+                strategy: "Tuân thủ Nội kiểm.",
+                content: "Mẫu trả lời:\nChạy mẫu QC đầu ngày. Nếu đạt mới chạy mẫu bệnh nhân. Tham gia ngoại kiểm định kỳ.",
+                key_metrics: ["Quality Control"]
+              },
+              {
+                strategy: "An toàn sinh học.",
+                content: "Mẫu trả lời:\nPhân loại rác tại nguồn (túi vàng, hộp kháng thủng). Đeo bảo hộ đầy đủ.",
+                key_metrics: ["Biosafety"]
+              }
+            ]
+          },
+          doctor: {
+            name: "Bác sĩ",
+            questions: [
+              "Bạn làm gì khi chẩn đoán của bạn khác với cấp trên?",
+              "Làm thế nào để thông báo tin xấu (Breaking Bad News) cho người nhà?",
+              "Bạn cập nhật kiến thức y khoa mới bằng cách nào?"
+            ],
+            answers: [
+              {
+                strategy: "Tôn trọng và Phản biện.",
+                content: "Mẫu trả lời:\nXem xét lại kết quả, xin hội chẩn công khai, trình bày bằng chứng nghiên cứu mới nhất.",
+                key_metrics: ["Critical Thinking"]
+              },
+              {
+                strategy: "Mô hình SPIKES.",
+                content: "Mẫu trả lời:\nChọn nơi yên tĩnh, thông báo từ từ, tránh thuật ngữ khó hiểu, đồng cảm và đưa ra kế hoạch chăm sóc.",
+                key_metrics: ["Empathy"]
+              },
+              {
+                strategy: "Học tập suốt đời.",
+                content: "Mẫu trả lời:\nDùng app tra cứu (UpToDate), đọc báo nghiên cứu hàng ngày, tham gia CME.",
+                key_metrics: ["Continuous Learning"]
+              }
+            ]
+          },
+          nursing: {
+            name: "Điều dưỡng",
+            questions: ["Bệnh nhân phàn nàn đau?", "Quy trình 5 đúng?", "Chăm sóc quá tải?"],
+            answers: [
+              { strategy: "Lắng nghe.", content: "Mẫu trả lời:\nXin lỗi, chườm ấm/lạnh, giải thích nhẹ nhàng.", key_metrics: ["Care"] },
+              { strategy: "An toàn.", content: "Mẫu trả lời:\nĐúng người, thuốc, liều, đường dùng, thời gian. Đối chiếu 2 lần.", key_metrics: ["Safety"] },
+              { strategy: "Phân loại.", content: "Mẫu trả lời:\nƯu tiên bệnh nặng, dùng checklist để không sót y lệnh.", key_metrics: ["Checklist"] }
+            ]
+          },
+          
+          // --- NHÓM MỚI BỔ SUNG ---
+          legal: {
+            name: "Luật / Pháp chế",
+            questions: [
+              "Bạn xử lý thế nào khi cấp trên yêu cầu một phương án có rủi ro pháp lý cao?",
+              "Làm sao để bạn cập nhật các văn bản luật mới liên tục thay đổi?",
+              "Kỹ năng đàm phán hợp đồng quan trọng nhất của bạn là gì?"
+            ],
+            answers: [
+              {
+                strategy: "Tư vấn rủi ro và Giải pháp thay thế.",
+                content: "Mẫu trả lời:\nTôi sẽ ra văn bản cảnh báo rủi ro cụ thể. Đồng thời đề xuất cấu trúc giao dịch khác an toàn hơn.",
+                key_metrics: ["Risk Advisory", "Solutions"]
+              },
+              {
+                strategy: "Hệ thống hóa.",
+                content: "Mẫu trả lời:\nĐăng ký bản tin văn bản pháp luật. Tổng hợp thành newsletter hàng tuần gửi các phòng ban.",
+                key_metrics: ["Updates"]
+              },
+              {
+                strategy: "Win-Win và Chi tiết.",
+                content: "Mẫu trả lời:\nTôi tập trung vào các điều khoản phạt và miễn trách nhiệm. Đàm phán để bảo vệ công ty nhưng vẫn giữ mối quan hệ.",
+                key_metrics: ["Negotiation"]
+              }
+            ]
+          },
+          manufacturing: {
+            name: "Sản xuất / Vận hành",
+            questions: [
+              "Bạn làm gì khi dây chuyền sản xuất bị dừng đột ngột (Downtime)?",
+              "Làm thế nào để giảm tỷ lệ hàng lỗi (Defect rate) trong ca của bạn?",
+              "Bạn đảm bảo an toàn lao động cho công nhân mới như thế nào?"
+            ],
+            answers: [
+              {
+                strategy: "Phản ứng nhanh và Phân tích nguyên nhân.",
+                content: "Mẫu trả lời:\nKích hoạt quy trình khẩn cấp. Sau đó họp 5 Why để tìm nguyên nhân gốc rễ tránh lặp lại.",
+                key_metrics: ["Downtime Reduction", "Root Cause"]
+              },
+              {
+                strategy: "Kaizen và Chuẩn hóa.",
+                content: "Mẫu trả lời:\nKiểm soát chặt đầu vào. Đào tạo lại thao tác chuẩn (SOP) cho công nhân ở khâu hay lỗi.",
+                key_metrics: ["Quality", "SOP"]
+              },
+              {
+                strategy: "Đào tạo và Giám sát.",
+                content: "Mẫu trả lời:\nBắt buộc học an toàn trước khi vào xưởng. Gán kèm cặp (Mentor) trong 1 tháng đầu.",
+                key_metrics: ["Safety First"]
+              }
+            ]
+          },
+          real_estate: {
+            name: "Bất động sản",
+            questions: [
+              "Làm sao để bạn tìm kiếm khách hàng tiềm năng trong thị trường đóng băng?",
+              "Kỹ năng chốt sale (Closing) hiệu quả nhất của bạn là gì?",
+              "Bạn tư vấn thế nào khi khách lo ngại về pháp lý dự án?"
+            ],
+            answers: [
+              {
+                strategy: "Mở rộng kênh và Chăm sóc khách cũ.",
+                content: "Mẫu trả lời:\nTận dụng Digital Marketing và Networking. Chăm sóc lại data cũ để xin lời giới thiệu.",
+                key_metrics: ["Networking", "Referral"]
+              },
+              {
+                strategy: "Tạo sự khan hiếm và Cảm xúc.",
+                content: "Mẫu trả lời:\nNhấn mạnh ưu đãi chỉ còn trong ngày. Vẽ ra viễn cảnh lợi nhuận hoặc cuộc sống tại đây.",
+                key_metrics: ["Closing Skill"]
+              },
+              {
+                strategy: "Minh bạch hóa.",
+                content: "Mẫu trả lời:\nShow toàn bộ giấy tờ ngay. Dẫn khách đi xem thực tế tiến độ để tạo niềm tin.",
+                key_metrics: ["Transparency"]
+              }
+            ]
+          },
+          content_creator: {
+            name: "Sáng tạo nội dung (Content)",
+            questions: [
+              "Bạn làm gì khi bí ý tưởng (Creative Block)?",
+              "Làm sao để nội dung của bạn viral nhưng vẫn giữ được chất lượng?",
+              "Cách bạn xử lý các bình luận tiêu cực trên mạng xã hội?"
+            ],
+            answers: [
+              {
+                strategy: "Input đa dạng.",
+                content: "Mẫu trả lời:\nTôi đọc sách, xem phim, quan sát đời sống. Tham khảo trend nước ngoài và làm mới lại.",
+                key_metrics: ["Research"]
+              },
+              {
+                strategy: "Giá trị cốt lõi + Hook.",
+                content: "Mẫu trả lời:\nTiêu đề thu hút trong 3s đầu. Nội dung phải mang lại giá trị thực sự cho người xem.",
+                key_metrics: ["Hook", "Value"]
+              },
+              {
+                strategy: "Chuyên nghiệp và Chọn lọc.",
+                content: "Mẫu trả lời:\nNếu góp ý đúng, tôi sửa đổi. Nếu là hate comment vô lý, tôi bỏ qua để giữ môi trường tích cực.",
+                key_metrics: ["Community Management"]
+              }
+            ]
+          },
+          data_analyst: {
+            name: "Phân tích dữ liệu (Data)",
+            questions: [
+              "Quy trình làm sạch dữ liệu (Data Cleaning) của bạn như thế nào?",
+              "Làm sao để bạn giải thích các insight phức tạp cho sếp không rành công nghệ?",
+              "Bạn ưu tiên dùng công cụ nào (Python/SQL/Excel) và tại sao?"
+            ],
+            answers: [
+              {
+                strategy: "Cẩn trọng và Kiểm tra.",
+                content: "Mẫu trả lời:\nKiểm tra missing values, duplicates, outliers. Chuẩn hóa định dạng trước khi phân tích.",
+                key_metrics: ["Data Quality"]
+              },
+              {
+                strategy: "Trực quan hóa (Data Visualization).",
+                content: "Mẫu trả lời:\nDùng biểu đồ đơn giản, tập trung vào Storytelling. Nói về tác động kinh doanh thay vì thuật toán.",
+                key_metrics: ["Storytelling", "Business Impact"]
+              },
+              {
+                strategy: "Phù hợp bài toán.",
+                content: "Mẫu trả lời:\nSQL truy vấn. Python xử lý phức tạp. Excel/PowerBI báo cáo nhanh.",
+                key_metrics: ["Toolset"]
+              }
+            ]
+          },
+
+          // --- CÁC NGÀNH CŨ ---
+          sales: {
+            name: "Kinh doanh / Sales",
+            questions: ["Bán cây bút?", "Khách chê đắt?", "Không đạt KPI?"],
+            answers: [
+              { strategy: "Bán giải pháp.", content: "Mẫu trả lời:\nTôi bán sự tự tin khi ký hợp đồng.", key_metrics: ["Value Selling"] },
+              { strategy: "ROI.", content: "Mẫu trả lời:\nGiá cao hơn nhưng tiết kiệm chi phí bảo trì.", key_metrics: ["ROI"] },
+              { strategy: "Bền bỉ.", content: "Mẫu trả lời:\nTăng gấp đôi cuộc gọi, đạt 120% KPI tháng sau.", key_metrics: ["Resilience"] }
+            ]
+          },
+          marketing: {
+            name: "Marketing",
+            questions: ["Chiến dịch thất bại?", "Tối ưu CAC?", "Đo lường Brand?"],
+            answers: [
+              { strategy: "Phân tích.", content: "Mẫu trả lời:\nLanding page chậm -> Tối ưu -> CR tăng.", key_metrics: ["Conversion"] },
+              { strategy: "Funnel.", content: "Mẫu trả lời:\nLoại tệp rác, A/B Test, Retargeting.", key_metrics: ["Optimization"] },
+              { strategy: "Công cụ.", content: "Mẫu trả lời:\nSocial Listening đo Share of Voice.", key_metrics: ["Metrics"] }
+            ]
+          },
+          accounting: {
+            name: "Kế toán",
+            questions: ["Chính xác?", "Chi sai?", "Cập nhật luật?"],
+            answers: [
+              { strategy: "Check chéo.", content: "Mẫu trả lời:\nDùng Excel check lệch, review sáng sớm.", key_metrics: ["Accuracy"] },
+              { strategy: "Chính trực.", content: "Mẫu trả lời:\nTừ chối ký sai, đề xuất phương án đúng.", key_metrics: ["Compliance"] },
+              { strategy: "Tự học.", content: "Mẫu trả lời:\nTheo dõi thông tư thuế mới.", key_metrics: ["Update"] }
+            ]
+          },
+          hr: {
+            name: "Nhân sự",
+            questions: ["Xung đột?", "Tuyển dụng khó?", "Giữ người?"],
+            answers: [
+              { strategy: "Trung lập.", content: "Mẫu trả lời:\nLắng nghe 2 bên, xử lý theo luật.", key_metrics: ["Conflict"] },
+              { strategy: "Thương hiệu.", content: "Mẫu trả lời:\nBán văn hóa, cơ hội thay vì lương.", key_metrics: ["Branding"] },
+              { strategy: "Lộ trình.", content: "Mẫu trả lời:\nXây dựng Career Path rõ ràng.", key_metrics: ["Retention"] }
+            ]
+          },
+          cskh: {
+            name: "CSKH",
+            questions: ["Khách giận?", "Từ chối?", "Vượt mong đợi?"],
+            answers: [
+              { strategy: "Đồng cảm.", content: "Mẫu trả lời:\nXin lỗi, lắng nghe, giải quyết.", key_metrics: ["Empathy"] },
+              { strategy: "Tích cực.", content: "Mẫu trả lời:\nNói điều CÓ THỂ làm.", key_metrics: ["Positivity"] },
+              { strategy: "Wow.", content: "Mẫu trả lời:\nHỗ trợ ngoài giờ hành chính.", key_metrics: ["Service"] }
+            ]
+          },
+          teaching: {
+            name: "Giáo viên / Sư phạm",
+            questions: ["Mất trật tự?", "Phụ huynh?", "Hứng thú?"],
+            answers: [
+              { strategy: "Kỷ luật.", content: "Mẫu trả lời:\nDừng giảng, đổi hoạt động.", key_metrics: ["Classroom"] },
+              { strategy: "Hợp tác.", content: "Mẫu trả lời:\nMinh bạch điểm số, cùng tìm giải pháp.", key_metrics: ["Communication"] },
+              { strategy: "Thực tế.", content: "Mẫu trả lời:\nLiên hệ bài học với đời sống.", key_metrics: ["Engagement"] }
+            ]
+          },
+          dev: {
+            name: "IT / Dev",
+            questions: ["Nợ kỹ thuật?", "Tối ưu?", "Unit Test?"],
+            answers: [
+              { strategy: "Cân bằng.", content: "Mẫu trả lời:\nRefactor 10% mỗi Sprint.", key_metrics: ["Refactor"] },
+              { strategy: "Số liệu.", content: "Mẫu trả lời:\nGiảm latency 2s -> 200ms.", key_metrics: ["Performance"] },
+              { strategy: "Chất lượng.", content: "Mẫu trả lời:\nTest luồng chính quan trọng.", key_metrics: ["Quality"] }
+            ]
+          },
+          construction: {
+            name: "Xây dựng",
+            questions: ["Thầu sai?", "Tiến độ?", "An toàn?"],
+            answers: [
+              { strategy: "Hợp đồng.", content: "Mẫu trả lời:\nPhạt theo biên bản.", key_metrics: ["Contract"] },
+              { strategy: "Linh hoạt.", content: "Mẫu trả lời:\nTăng ca, làm cuốn chiếu.", key_metrics: ["Schedule"] },
+              { strategy: "Kỷ luật.", content: "Mẫu trả lời:\nHop an toàn hàng ngày.", key_metrics: ["HSE"] }
+            ]
+          },
+          logistics: {
+            name: "Logistics",
+            questions: ["Kẹt cảng?", "Chi phí?", "Kho bãi?"],
+            answers: [
+              { strategy: "Xử lý.", content: "Mẫu trả lời:\nXin nợ chứng từ, giải trình.", key_metrics: ["Problem Solving"] },
+              { strategy: "Gom hàng.", content: "Mẫu trả lời:\nGhép đơn LCL thành FCL.", key_metrics: ["Optimization"] },
+              { strategy: "Kiểm kê.", content: "Mẫu trả lời:\nKiểm kê xoay vòng hàng tuần.", key_metrics: ["Inventory"] }
+            ]
+          },
+          design: {
+            name: "Thiết kế",
+            questions: ["Feedback?", "Sáng tạo?", "Quy trình?"],
+            answers: [
+              { strategy: "Làm rõ.", content: "Mẫu trả lời:\nHỏi kỹ chi tiết, gửi moodboard.", key_metrics: ["Clarification"] },
+              { strategy: "Kỷ luật.", content: "Mẫu trả lời:\nTuân thủ Brand, sáng tạo Layout.", key_metrics: ["Guidelines"] },
+              { strategy: "Quy trình.", content: "Mẫu trả lời:\nSketch -> Demo -> Final.", key_metrics: ["Process"] }
+            ]
+          },
+          hospitality: {
+            name: "Nhà hàng/KS",
+            questions: ["Khách chê?", "Áp lực?", "Sai phạm?"],
+            answers: [
+              { strategy: "Bồi thường.", content: "Mẫu trả lời:\nĐổi món, tặng quà.", key_metrics: ["Recovery"] },
+              { strategy: "Thái độ.", content: "Mẫu trả lời:\nGiữ nụ cười chuyên nghiệp.", key_metrics: ["Attitude"] },
+              { strategy: "Vệ sinh.", content: "Mẫu trả lời:\nNhắc nhở, báo cáo.", key_metrics: ["Hygiene"] }
+            ]
+          },
+          banking: {
+            name: "Ngân hàng",
+            questions: ["Lãi thấp?", "Hồ sơ giả?", "KPI?"],
+            answers: [
+              { strategy: "Dịch vụ.", content: "Mẫu trả lời:\nApp tốt, tiện lợi bù đắp giá.", key_metrics: ["Service"] },
+              { strategy: "Thẩm định.", content: "Mẫu trả lời:\nSoi kỹ, check chéo.", key_metrics: ["Risk"] },
+              { strategy: "Chia nhỏ.", content: "Mẫu trả lời:\nKế hoạch từng ngày.", key_metrics: ["Planning"] }
+            ]
+          },
+          default: {
+            name: "Ngành chung",
+            questions: ["Tại sao chọn?", "Xung đột?", "Tương lai?"],
+            answers: [
+              { strategy: "Văn hóa.", content: "Mẫu trả lời:\nPhù hợp giá trị cốt lõi.", key_metrics: ["Culture"] },
+              { strategy: "Dữ liệu.", content: "Mẫu trả lời:\nDùng số liệu giải quyết tranh cãi.", key_metrics: ["Data"] },
+              { strategy: "Phát triển.", content: "Mẫu trả lời:\nLộ trình thăng tiến rõ ràng.", key_metrics: ["Growth"] }
+            ]
+          }
+        };
+
+        // 4. LOGIC ỨNG DỤNG
+        function App() {
+            const [step, setStep] = useState(1);
+            const [jobData, setJobData] = useState({ title: '', jd: '', cvName: '', jdImageName: '' });
+            const [messages, setMessages] = useState([]);
+            const [category, setCategory] = useState('default');
+            const [qIndex, setQIndex] = useState(0);
+            const [inputText, setInputText] = useState("");
+            const [scores, setScores] = useState([]);
+            const [isListening, setIsListening] = useState(false);
+            const chatEndRef = useRef(null);
+            
+            const recognitionRef = useRef(null);
+            useEffect(() => {
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    recognitionRef.current = new SpeechRecognition();
+                    recognitionRef.current.continuous = true;
+                    recognitionRef.current.interimResults = true;
+                    recognitionRef.current.lang = 'vi-VN';
+                    
+                    recognitionRef.current.onresult = (event) => {
+                        let finalTranscript = '';
+                        for (let i = event.resultIndex; i < event.results.length; ++i) {
+                            if (event.results[i].isFinal) {
+                                finalTranscript += event.results[i][0].transcript;
+                            }
+                        }
+                        if (finalTranscript) {
+                             setInputText(prev => prev + " " + finalTranscript);
+                        }
+                    };
+                    
+                    recognitionRef.current.onerror = (event) => {
+                        console.error("Speech recognition error", event.error);
+                        setIsListening(false);
+                    };
+                    
+                    recognitionRef.current.onend = () => {
+                        if (isListening) recognitionRef.current.start();
+                    };
+                }
+            }, [isListening]);
+
+            const toggleListening = () => {
+                if (!recognitionRef.current) return alert("Trình duyệt không hỗ trợ giọng nói.");
+                if (isListening) {
+                    recognitionRef.current.stop();
+                    setIsListening(false);
+                } else {
+                    recognitionRef.current.start();
+                    setIsListening(true);
+                }
+            };
+
+            useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
+
+            // CẬP NHẬT HÀM PHÂN TÍCH TỪ KHÓA ĐỂ NHẬN DIỆN NGÀNH MỚI
+            const analyzeKeyword = (text) => {
+                const t = text.toLowerCase();
+                
+                // NGÔN NGỮ CHUYÊN SÂU
+                if (t.includes('giáo viên tiếng') || t.includes('giảng viên ngoại ngữ') || t.includes('dạy tiếng') || t.includes('ielts') || t.includes('toeic') || t.includes('tesol')) return 'language_teacher';
+                if (t.includes('hướng dẫn viên') || t.includes('tour guide') || t.includes('dẫn khách')) return 'tour_guide';
+                if (t.includes('du học') || t.includes('tư vấn giáo dục') || t.includes('visa')) return 'study_abroad';
+                if (t.includes('phiên dịch') || t.includes('biên dịch') || t.includes('thông dịch') || t.includes('translator') || t.includes('interpreter') || t.includes('tiếng anh') || t.includes('tiếng nhật') || t.includes('tiếng trung')) return 'translator';
+
+                // Y TẾ
+                if (t.includes('dược') || t.includes('thuốc') || t.includes('nhà thuốc') || t.includes('pharmacy')) return 'pharmacist';
+                if (t.includes('xét nghiệm') || t.includes('lab') || t.includes('kỹ thuật viên y') || t.includes('hóa sinh')) return 'lab_technician';
+                if (t.includes('bác sĩ') || t.includes('doctor') || t.includes('khám') || t.includes('điều trị') || t.includes('chuyên khoa')) return 'doctor';
+                if (t.includes('nurse') || t.includes('điều dưỡng') || t.includes('y tá') || t.includes('chăm sóc bệnh nhân')) return 'nursing';
+
+                // CÁC NGÀNH KHÁC
+                if (t.includes('luật') || t.includes('pháp lý') || t.includes('pháp chế') || t.includes('lawyer') || t.includes('legal')) return 'legal';
+                if (t.includes('sản xuất') || t.includes('nhà máy') || t.includes('vận hành máy') || t.includes('qa/qc') || t.includes('production')) return 'manufacturing';
+                if (t.includes('bất động sản') || t.includes('môi giới') || t.includes('đất') || t.includes('nhà đất') || t.includes('real estate')) return 'real_estate';
+                if (t.includes('content') || t.includes('sáng tạo nội dung') || t.includes('writer') || t.includes('copywriter') || t.includes('tiktoker') || t.includes('social')) return 'content_creator';
+                if (t.includes('data') || t.includes('dữ liệu') || t.includes('phân tích') || t.includes('analyst') || t.includes('ba') || t.includes('bi') || t.includes('business intelligence')) return 'data_analyst';
+                
+                if (t.includes('sale') || t.includes('kinh doanh') || t.includes('bán hàng')) return 'sales';
+                if (t.includes('marketing') || t.includes('seo') || t.includes('truyền thông')) return 'marketing';
+                if (t.includes('kế toán') || t.includes('kiểm toán') || t.includes('tài chính') || t.includes('thuế')) return 'accounting';
+                if (t.includes('ngân hàng') || t.includes('bank') || t.includes('tín dụng')) return 'banking';
+                if (t.includes('nhân sự') || t.includes('hr') || t.includes('tuyển dụng')) return 'hr';
+                if (t.includes('cskh') || t.includes('chăm sóc khách')) return 'cskh';
+                if (t.includes('giáo viên') || t.includes('giảng viên') || t.includes('sư phạm') || t.includes('dạy')) return 'teaching';
+                if (t.includes('dev') || t.includes('code') || t.includes('it') || t.includes('lập trình')) return 'dev';
+                if (t.includes('xây dựng') || t.includes('kiến trúc') || t.includes('công trình')) return 'construction';
+                if (t.includes('logistics') || t.includes('xuất nhập khẩu') || t.includes('kho')) return 'logistics';
+                if (t.includes('thiết kế') || t.includes('design') || t.includes('đồ họa')) return 'design';
+                if (t.includes('nhà hàng') || t.includes('khách sạn') || t.includes('lễ tân') || t.includes('phục vụ')) return 'hospitality';
+
+                return 'default';
+            };
+
+            const startAnalysis = () => {
+                if (!jobData.title) return alert("Vui lòng nhập Vị trí ứng tuyển!");
+                setStep(2);
+                setTimeout(() => {
+                    const cat = analyzeKeyword(jobData.title + " " + jobData.jd);
+                    setCategory(cat);
+                    setStep(3);
+                    const industryName = DETAILED_KNOWLEDGE_BASE[cat].name;
+                    setMessages([{ type: 'bot', text: `Đã nhận diện hồ sơ ngành: ${industryName}. Bắt đầu câu hỏi 1:` }, 
+                               { type: 'question', text: DETAILED_KNOWLEDGE_BASE[cat].questions[0] }]);
+                }, 1500);
+            };
+
+            const handleSendMessage = () => {
+                if (!inputText.trim()) return;
+                setMessages(p => [...p, { type: 'user', text: inputText }]);
+                const currentInput = inputText;
+                setInputText("");
+                
+                if (isListening) toggleListening(); 
+
+                setMessages(p => [...p, { type: 'thinking' }]);
+                
+                setTimeout(() => {
+                    setMessages(p => p.filter(m => m.type !== 'thinking'));
+                    
+                    const wordCount = currentInput.split(' ').length;
+                    let score = 5;
+                    if (wordCount > 10) score = 6;
+                    if (wordCount > 25) score = 7;
+                    if (wordCount > 40) score = Math.floor(Math.random() * 2) + 8; 
+
+                    const mockData = DETAILED_KNOWLEDGE_BASE[category];
+                    const answerData = mockData.answers[qIndex] || mockData.answers[0];
+                    const filledContent = answerData.content.replace(/\[JOB_TITLE\]/g, jobData.title);
+
+                    setMessages(p => [...p, {
+                        type: 'feedback', score, 
+                        text: score >= 8 ? "Tuyệt vời! Câu trả lời rất chi tiết." : (score >= 6 ? "Khá ổn, nhưng cần thêm dẫn chứng cụ thể." : "Hơi ngắn, hãy áp dụng mô hình STAR."),
+                        strategy: answerData.strategy,
+                        sampleAnswer: filledContent,
+                        metrics: answerData.key_metrics
+                    }]);
+
+                    setTimeout(() => {
+                        if (qIndex < mockData.questions.length - 1) {
+                            setQIndex(qIndex + 1);
+                            setMessages(p => [...p, { type: 'question', text: mockData.questions[qIndex + 1] }]);
+                        } else {
+                            setStep(4);
+                        }
+                    }, 5000); 
+                }, 1200);
+            };
+
+            return (
+                <div className="min-h-screen pb-20 max-w-4xl mx-auto px-4 font-sans">
+                    <nav className="py-4 border-b flex justify-between items-center mb-8 sticky top-0 bg-slate-50 z-50">
+                        <div className="flex items-center gap-2 font-bold text-xl text-slate-800">
+                            <div className="bg-blue-600 p-1.5 rounded text-white"><Icons.BarChart2 size={20}/></div>
+                            PhamKhanhVyInterviewweb
+                        </div>
+                    </nav>
+
+                    {step === 1 && (
+                        <div className="bg-white p-8 rounded-2xl shadow-xl border border-slate-200 animate-fadeIn">
+                            <h2 className="text-2xl font-bold mb-6 text-slate-800">Thiết lập hồ sơ</h2>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block font-bold mb-1">Vị trí ứng tuyển (Job Title)</label>
+                                    <input className="w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" 
+                                           placeholder="VD: Dược sĩ, Nhân viên Pháp chế, Data Analyst..."
+                                           value={jobData.title} onChange={e => setJobData({...jobData, title: e.target.value})} />
+                                </div>
+                                <div>
+                                    <label className="block font-bold mb-1">Mô tả công việc (JD) - (Không bắt buộc)</label>
+                                    <div className="relative">
+                                        <textarea className="w-full border p-3 rounded-lg h-32 focus:ring-2 focus:ring-blue-500 outline-none" 
+                                                  placeholder="Paste JD vào đây để AI phân tích kỹ hơn..."
+                                                  value={jobData.jd} onChange={e => setJobData({...jobData, jd: e.target.value})} />
+                                        <div className="absolute top-3 right-3 text-slate-400 cursor-pointer hover:text-blue-600">
+                                            <Icons.ImageIcon size={20} />
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onClick={startAnalysis} className="w-full bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-blue-700 transition flex justify-center gap-2">
+                                    <Icons.Play size={20}/> Bắt đầu Phỏng vấn
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {step === 2 && (
+                        <div className="text-center py-20 animate-fadeIn">
+                            <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                            <h3 className="text-xl font-bold">Đang phân tích hồ sơ...</h3>
+                        </div>
+                    )}
+
+                    {step === 3 && (
+                        <div className="bg-white rounded-2xl shadow-xl border border-slate-200 h-[600px] flex flex-col animate-fadeIn">
+                            <div className="p-4 border-b bg-slate-50 font-bold flex justify-between items-center">
+                                <div className="flex items-center gap-3">
+                                   <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center border border-blue-100">
+                                      <Icons.Briefcase size={18} className="text-blue-600"/>
+                                   </div>
+                                   <div className="flex flex-col">
+                                       <span>{jobData.title}</span>
+                                       <span className="text-xs text-slate-500 font-normal">{DETAILED_KNOWLEDGE_BASE[category]?.name}</span>
+                                   </div>
+                                </div>
+                                <span className="text-xs bg-white border px-2 py-1 rounded">Q{qIndex + 1}</span>
+                            </div>
+                            <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/50">
+                                {messages.map((msg, i) => (
+                                    <div key={i} className={`flex flex-col ${msg.type === 'user' ? 'items-end' : 'items-start'} animate-slideIn`}>
+                                        {['bot', 'question'].includes(msg.type) && (
+                                            <div className="flex gap-3 max-w-[90%]">
+                                                <div className="w-8 h-8 rounded-full bg-white border flex items-center justify-center mt-1"><Icons.Sparkles size={14} className="text-blue-600"/></div>
+                                                <div className={`p-4 rounded-2xl rounded-tl-none border shadow-sm ${msg.type === 'question' ? 'bg-blue-50 border-blue-100 font-medium' : 'bg-white'}`}>{msg.text}</div>
+                                            </div>
+                                        )}
+                                        {msg.type === 'user' && (
+                                            <div className="bg-blue-600 text-white p-4 rounded-2xl rounded-tr-none shadow-md max-w-[85%] mt-2">{msg.text}</div>
+                                        )}
+                                        {msg.type === 'thinking' && <div className="ml-11 text-slate-400 italic text-sm animate-pulse">AI đang suy nghĩ...</div>}
+                                        {msg.type === 'feedback' && (
+                                            <div className="w-full max-w-[95%] bg-white border rounded-xl overflow-hidden shadow-sm mt-4 ml-11">
+                                                <div className="bg-slate-50 px-5 py-3 border-b flex justify-between items-center">
+                                                    <span className="font-bold text-sm flex gap-2"><Icons.Award size={18} className="text-yellow-500"/> Đánh giá</span>
+                                                    <span className={`px-2 py-0.5 text-xs font-bold rounded ${msg.score >= 7 ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>{msg.score}/10 Điểm</span>
+                                                </div>
+                                                <div className="p-5 space-y-4">
+                                                    <div>
+                                                        <p className="text-sm font-semibold text-slate-700 mb-1">Nhận xét:</p>
+                                                        <p className="text-sm text-slate-600">{msg.text}</p>
+                                                    </div>
+                                                    <div className="bg-indigo-50 p-3 rounded border border-indigo-100">
+                                                        <div className="flex items-center gap-2 text-indigo-700 font-bold text-xs uppercase mb-1"><Icons.Lightbulb size={14}/> Chiến thuật</div>
+                                                        <p className="text-sm text-indigo-900 italic">"{msg.strategy}"</p>
+                                                    </div>
+                                                    <div>
+                                                        <div className="flex items-center gap-2 text-slate-700 font-bold text-xs uppercase mb-1"><Icons.BookOpen size={14}/> Mẫu tham khảo</div>
+                                                        <div className="text-sm whitespace-pre-line text-slate-700">{msg.sampleAnswer}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                                <div ref={chatEndRef}></div>
+                            </div>
+                            <div className="p-4 border-t bg-white">
+                                <div className="flex gap-2 relative">
+                                    <button 
+                                        onClick={toggleListening}
+                                        className={`p-3 rounded-full transition-colors ${isListening ? 'bg-red-500 text-white animate-pulse' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}
+                                        title="Nhập bằng giọng nói"
+                                    >
+                                        {isListening ? <Icons.MicOff size={20}/> : <Icons.Mic size={20}/>}
+                                    </button>
+                                    <input className="flex-1 bg-slate-100 rounded-full pl-4 pr-12 py-3 outline-none focus:ring-2 focus:ring-blue-500" 
+                                           placeholder="Nhập câu trả lời..." 
+                                           value={inputText} onChange={e => setInputText(e.target.value)}
+                                           onKeyDown={e => e.key === 'Enter' && handleSendMessage()} />
+                                    <button onClick={handleSendMessage} disabled={!inputText.trim()} className="absolute right-1 top-1 bottom-1 p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 disabled:opacity-50 w-10 h-10 flex items-center justify-center"><Icons.Send size={18}/></button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {step === 4 && (
+                        <div className="text-center py-10 animate-fadeIn bg-white rounded-2xl shadow-xl p-8 border">
+                            <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4"><Icons.CheckCircle size={40}/></div>
+                            <h2 className="text-2xl font-bold mb-2">Hoàn thành!</h2>
+                            <p className="text-slate-600 mb-6">Bạn đã hoàn thành phiên phỏng vấn cho vị trí {jobData.title}.</p>
+                            <button onClick={() => {setStep(1); setMessages([]); setScores([]); setQIndex(0);}} className="bg-slate-800 text-white px-6 py-3 rounded-lg font-bold">Làm lại</button>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
